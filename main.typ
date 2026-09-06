@@ -466,7 +466,7 @@
         "Jakarta EE",
         [
           Servlets, JSP, JSF,
-          JAX-RS, CDI, EJB, Validation
+          JAX-RS, JPA, CDI, EJB, Validation
         ],
       )
 
