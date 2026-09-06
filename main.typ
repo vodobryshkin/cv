@@ -1,222 +1,792 @@
-#import "@preview/typographic-resume:0.2.0": *
+// ============================================================
+// Владимир Добрышкин — Java Backend Internship CV
+// Self-contained main.typ, no package imports.
+//
+// Фото:
+//   положи photo.jpg рядом с main.typ
+//   #let photo-path = "photo.jpg"
+//
+// Дипломы:
+//   вставь ссылки вместо none в mission-diploma / gazprom-diploma
+// ============================================================
 
-// To learn about theming, see https://github.com/tsnobip/typst-typographic-resume?tab=readme-ov-file#theme
-// make sure you have installed the fonts you want to use
-#show: resume.with(
-  theme: (
-    //margin: 26pt,
-    // font: "Libre Baskerville",
-    // font-size: 8pt,
-    // font-secondary: "Roboto",
-    // font-tertiary: "Montserrat",
-    // text-color: rgb("#3f454d"),
-    // gutter-size: 4em,
-    // main-width: 6fr,
-    // aside-width: 3fr,
-    // profile-picture-width: 55%,
-  ),
-  first-name: "Paul",
-  last-name: "Dupont",
-  profession: "Software Engineer",
-  bio: [
-    Experienced software engineer with a passion for developing innovative programs that expedite the efficiency and effectiveness of organizational success.],
-  // profile-picture: image("../images/profile_pic_example.jpg", alt: "profile-picture"),
-  aside: {
-    section(
-      "Contact",
-      {
-        set image(width: 8pt)
-        contact-entry(
-          github-icon,
-          link("https://github.com/pauldupont/", "pauldupont"),
-        )
-        line(stroke: 0.1pt, length: 100%)
-        contact-entry(
-          phone-icon,
-          link("tel:+33 6 78 90 12 34", "+33 6 78 90 12 34"),
-        )
-        line(stroke: 0.1pt, length: 100%)
-        contact-entry(
-          email-icon,
-          link("mailto:pauldupont@example.com", "pauldupont@example.com"),
-        )
-      },
-    )
+#let phone = "+7 (961) 466-72-10"
+#let photo-path = "./images/profile.jpg" // "photo.jpg"
 
-    section(
-      "Main public contributions",
-      {
-        set text(font: "Roboto", size: 8pt)
-        stack(
-          spacing: 8pt,
-          link(
-            "https://github.com/tsnobip/typst-typographic-resume",
-            "tsnobip/typst-typographic-resume",
-          ),
-          link(
-            "https://github.com/typst/typst",
-            "typst/typst",
-          ),
-          link(
-            "https://github.com/rescript-lang/rescript",
-            "rescript-lang/rescript",
-          ),
-          link(
-            "https://github.com/pauldupont/devops-toolkit",
-            "pauldupont/devops-toolkit",
-          ),
-          link(
-            "https://github.com/pauldupont/real-time-chat-app",
-            "pauldupont/real-time-chat-app",
-          ),
-        )
-      },
-    )
+#let mission-diploma = "https://disk.yandex.ru/i/NtYL0-B1i4fFkw" // "https://..."
+#let gazprom-diploma = "https://disk.yandex.ru/i/nszMoBNfvTbBdg" // "https://..."
 
-    section(
-      "Tech Stack",
-      {
-        set text(font: "Roboto", size: 8pt)
-        stack(
-          spacing: 8pt,
-          "Python",
-          "JavaScript",
-          "ReScript",
-          "React",
-          "Node.js",
-          "Django",
-          "PostgreSQL",
-          "Docker",
-          "Kubernetes",
-        )
-      },
-    )
+// ============================================================
+// COLORS
+// ============================================================
 
-    section(
-      "Languages",
-      {
-        language-entry("English", "Native")
-        language-entry("Spanish", "Fluent")
-        language-entry("German", "Intermediate")
-      },
-    )
+#let ink = rgb("#17242c")
+#let muted = rgb("#657780")
+#let accent = rgb("#215765")
+#let accent-light = rgb("#dce9ec")
+#let rail-bg = rgb("#edf2f3")
+#let line-color = rgb("#c8d4d7")
+#let white = rgb("#ffffff")
 
-    section(
-      "Interests",
-      {
-        set text(size: 7pt)
-        stack(
-          spacing: 8pt,
-          "Open Source Contributions",
-          "Road biking",
-          "Traveling",
-        )
-      },
-    )
-  },
+// ============================================================
+// TYPOGRAPHY
+// ============================================================
+
+#let font-stack = (
+  "Inter",
+  "Arial",
+  "Liberation Sans",
+  "New Computer Modern",
 )
 
+#set document(
+  author: "Владимир Добрышкин",
+  title: "Владимир Добрышкин — Java Developer Intern",
+)
 
-#section(
-  theme: (
-    space-above: 0pt,
-  ),
-  "Work Experiences",
-  {
-    work-entry(
-      theme: (
-        space-above: 0pt,
+#set page(
+  paper: "a4",
+  margin: 0pt,
+  fill: white,
+)
+
+#set text(
+  font: font-stack,
+  size: 10.6pt,
+  fill: ink,
+  lang: "ru",
+  hyphenate: false,
+)
+
+#set par(
+  justify: false,
+  leading: 0.68em,
+  spacing: 0pt,
+)
+
+#show link: set text(fill: accent)
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+#let diploma-link(url, body) = {
+  if url == none or url == "" {
+    body
+  } else {
+    link(url, body)
+  }
+}
+
+// Теги выводятся как отдельные непереносимые элементы.
+// Между ними только визуальный gap — никаких точек/буллетов.
+#let tag-row(items) = {
+  for (i, item) in items.enumerate() {
+    if i > 0 {
+      h(10pt)
+    }
+
+    box(item)
+  }
+}
+
+// ============================================================
+// PHOTO
+// ============================================================
+
+#let portrait(path) = {
+  box(
+    width: 33mm,
+    height: 39mm,
+    radius: 7pt,
+    stroke: 1.2pt + accent,
+    fill: white,
+    clip: true,
+
+    if path == none {
+      align(
+        center + horizon,
+        text(
+          size: 18pt,
+          weight: "bold",
+          fill: accent,
+          [ВД],
+        ),
+      )
+    } else {
+      image(
+        path,
+        width: 100%,
+        height: 100%,
+        fit: "cover",
+      )
+    },
+  )
+}
+
+// ============================================================
+// SIDEBAR COMPONENTS
+// ============================================================
+
+#let side-heading(title) = {
+  block(
+    above: 12pt,
+    below: 7pt,
+    sticky: true,
+  )[
+    #text(
+      size: 8.5pt,
+      weight: "bold",
+      tracking: 0.8pt,
+      fill: accent,
+      upper(title),
+    )
+
+    #v(2.5pt)
+
+    #line(
+      length: 100%,
+      stroke: 0.55pt + line-color,
+    )
+  ]
+}
+
+#let contact(label, body) = {
+  block(
+    below: 6pt,
+  )[
+    #text(
+      size: 7.1pt,
+      weight: "bold",
+      tracking: 0.3pt,
+      fill: muted,
+      upper(label),
+    )
+
+    #v(1.5pt)
+
+    #text(
+      size: 8.3pt,
+      fill: ink,
+    )[
+      #body
+    ]
+  ]
+}
+
+#let skill-block(title, body) = {
+  block(
+    below: 7.5pt,
+  )[
+    #text(
+      size: 8.6pt,
+      weight: "bold",
+      fill: ink,
+    )[
+      #title
+    ]
+
+    #v(2pt)
+
+    #text(
+      size: 8.05pt,
+      fill: muted,
+    )[
+      #body
+    ]
+  ]
+}
+
+// ============================================================
+// MAIN COLUMN COMPONENTS
+// ============================================================
+
+#let section(title) = {
+  block(
+    above: 15pt,
+    below: 9pt,
+    sticky: true,
+  )[
+    #grid(
+      columns: (auto, 1fr),
+      column-gutter: 10pt,
+      align: (left + horizon, left + horizon),
+
+      [
+        #text(
+          size: 9pt,
+          weight: "bold",
+          tracking: 0.95pt,
+          fill: accent,
+          upper(title),
+        )
+      ],
+
+      [
+        #line(
+          length: 100%,
+          stroke: 0.6pt + line-color,
+        )
+      ],
+    )
+  ]
+}
+
+#let bullets(body) = {
+  set list(
+    marker: [•],
+    indent: 1em,
+    body-indent: 0.5em,
+    spacing: 0.58em,
+  )
+
+  body
+}
+
+#let project(
+  title: "",
+  subtitle: "",
+  date: "",
+  tags: (),
+  body,
+) = {
+  block(
+    breakable: false,
+    below: 17pt,
+  )[
+    #grid(
+      columns: (1fr, auto),
+      column-gutter: 12pt,
+      align: (left + top, right + top),
+
+      [
+        #text(
+          size: 12.6pt,
+          weight: "bold",
+          fill: ink,
+        )[
+          #title
+        ]
+      ],
+
+      [
+        #text(
+          size: 8.25pt,
+          fill: muted,
+        )[
+          #date
+        ]
+      ],
+    )
+
+    #if subtitle != "" {
+      v(3.5pt)
+
+      text(
+        size: 9pt,
+        fill: muted,
+      )[
+        #subtitle
+      ]
+    }
+
+    #if tags.len() > 0 {
+      v(4pt)
+
+      text(
+        size: 8.15pt,
+        fill: accent,
+      )[
+        #tag-row(tags)
+      ]
+    }
+
+    #v(7pt)
+
+    #body
+  ]
+}
+
+// ============================================================
+// PAGE LAYOUT
+// ============================================================
+
+#grid(
+  columns: (58mm, 152mm),
+  rows: (297mm,),
+  gutter: 0pt,
+
+  // ==========================================================
+  // LEFT SIDEBAR
+  // ==========================================================
+
+  [
+    #rect(
+      width: 58mm,
+      height: 297mm,
+      fill: rail-bg,
+      inset: (
+        top: 8mm,
+        bottom: 7mm,
+        left: 8mm,
+        right: 7mm,
       ),
-      timeframe: "Jan 2024 - Today",
-      title: "Senior Software Engineer for local e-commerce platform",
-      organization: "Tech Innovators Inc.",
-      location: "Lyon, FR",
-      [
-        Led a team of developers to design and implement scalable web applications.
-        Improved system performance by 30% through code optimization.
-        Mentored junior developers, fostering a culture of continuous learning.
-        Spearheaded the migration of legacy systems to modern cloud-based infrastructure.
-      ],
-    )
-    work-entry(
-      timeframe: "Oct 2020 - December 2023",
-      title: "Software Engineer",
-      organization: "CodeCraft Solutions",
-      location: "San Francisco, USA",
-      [
-        Developed and maintained RESTful APIs for client applications.
-        Collaborated with cross-functional teams to deliver high-quality software.
-        Implemented CI/CD pipelines, reducing deployment times by 40%.
-        Conducted code reviews to ensure adherence to best practices and coding standards.
-      ],
-    )
-    work-entry(
-      timeframe: "Jul 2019 - Oct 2020",
-      title: "Junior Software Engineer",
-      organization: "NextGen Tech",
-      location: "Tbilisi, GE",
-      [
-        Assisted in the development of e-commerce platforms.
-        Wrote unit tests to ensure code reliability and maintainability.
-        Participated in agile ceremonies, contributing to sprint planning and retrospectives.
-        Researched and implemented new tools to improve development workflows.
-      ],
-    )
-    work-entry(
-      timeframe: "Nov 2018 - Jun 2019",
-      title: "Intern",
-      organization: "Startup Hub",
-      location: "Paris, FR",
-      [
-        Supported the development team in debugging and testing applications.
-        Gained hands-on experience with modern web technologies.
-        Created technical documentation for internal tools and processes.
-        Assisted in the deployment of a new customer-facing web application.
-      ],
-    )
-    work-entry(
-      timeframe: "Jun 2017 - Oct 2018",
-      title: "Freelance Developer",
-      organization: "Self-Employed",
-      location: "Remote",
-      [
-        Designed and developed custom websites for small businesses.
-        Provided technical support and maintenance for client projects.
-        Built responsive and user-friendly interfaces using modern web technologies.
-        Managed multiple projects simultaneously, ensuring timely delivery.
-      ],
-    )
-    work-entry(
-      timeframe: "Jan 2016 - May 2017",
-      title: "Research Assistant",
-      organization: "École des Mines de St-Étienne",
-      location: "St-Étienne, France",
-      [
-        Conducted research on algorithms for optimizing large-scale systems.
-        Published findings in peer-reviewed journals and presented at conferences.
-        Developed prototypes to validate research concepts.
-        Collaborated with a multidisciplinary team to achieve project goals.
-      ],
-    )
-  },
-)
+    )[
 
-#section(
-  "Education",
-  grid(
-    columns: 2,
-    column-gutter: default-theme.margin,
-    education-entry(
-      title: "MSc in Computer Science",
-      institution: "École des Mines de St-Étienne, FR",
-      timeframe: "2014 - 2017",
-      [Focused on software engineering, algorithms, and data structures.],
-    ),
-    education-entry(
-      title: "PhD in Artificial Intelligence",
-      institution: "Seoul National University, KR",
-      timeframe: "2017 - 2021",
-      [Specialized in machine learning and natural language processing.],
-    ),
-  ),
+      // --------------------------------------------------------
+      // PHOTO
+      // --------------------------------------------------------
+
+      #align(center)[
+        #portrait(photo-path)
+      ]
+
+      // --------------------------------------------------------
+      // CONTACTS
+      // --------------------------------------------------------
+
+      #side-heading("Контакты")
+
+      #contact(
+        "Город",
+        [Санкт-Петербург],
+      )
+
+      #contact(
+        "Телефон",
+        [
+          #link(
+            "tel:+79614667210"
+          )[
+            #phone
+          ]
+        ],
+      )
+
+      #contact(
+        "Email",
+        [
+          #link(
+            "mailto:dobryshkinvladimir@yandex.ru"
+          )[
+            dobryshkinvladimir\@yandex.ru
+          ]
+        ],
+      )
+
+      #contact(
+        "Telegram",
+        [
+          #link(
+            "https://t.me/vodobryshkin"
+          )[
+            t.me/vodobryshkin
+          ]
+        ],
+      )
+
+      #contact(
+        "GitHub",
+        [
+          #link(
+            "https://github.com/vodobryshkin"
+          )[
+            github.com/vodobryshkin
+          ]
+        ],
+      )
+
+      // --------------------------------------------------------
+      // EDUCATION
+      // --------------------------------------------------------
+
+      #side-heading("Образование")
+
+      #text(
+        size: 9.5pt,
+        weight: "bold",
+        fill: ink,
+      )[
+        Университет ИТМО
+      ]
+
+      #v(4pt)
+
+      #text(
+        size: 8pt,
+        fill: muted,
+      )[
+        2024–2028, 3 курс
+      ]
+
+      #v(7pt)
+
+      #text(
+        size: 8.5pt,
+        weight: "medium",
+        fill: ink,
+      )[
+        Программная инженерия
+      ]
+
+      #v(4pt)
+
+      #text(
+        size: 7.9pt,
+        fill: muted,
+      )[
+        «Системное и прикладное
+        программное обеспечение»
+      ]
+
+      // --------------------------------------------------------
+      // SKILLS
+      // --------------------------------------------------------
+
+      #side-heading("Навыки")
+
+      #skill-block(
+        "Java",
+        [
+          Java Core, Maven, Gradle,
+          Lombok, Jackson, VisualVM
+        ],
+      )
+
+      #skill-block(
+        "Spring",
+        [
+          Spring Boot, Spring MVC,
+          Spring Data JPA,
+          Spring Security
+        ],
+      )
+
+      #skill-block(
+        "Jakarta EE",
+        [
+          Servlets, JSP, JSF,
+          JAX-RS, CDI, EJB, Validation
+        ],
+      )
+
+      #skill-block(
+        "Backend",
+        [
+          REST API, OpenAPI,
+          JWT, Hibernate / JPA
+        ],
+      )
+
+      #skill-block(
+        "Databases",
+        [
+          PostgreSQL, SQL, JDBC,
+          JOIN, GROUP BY,
+          нормализация, индексы,
+          EXPLAIN / EXPLAIN ANALYZE
+        ],
+      )
+
+      #skill-block(
+        "Messaging",
+        [
+          RabbitMQ
+        ],
+      )
+
+      #skill-block(
+        "Storage / Cache",
+        [
+          MinIO, Redis
+        ],
+      )
+
+      #skill-block(
+        "Testing",
+        [
+          JUnit 5, AssertJ,
+          Testcontainers
+        ],
+      )
+
+      #skill-block(
+        "Tools",
+        [
+          Git, Docker,
+          Docker Compose,
+          GitHub Actions,
+          Linux, ANTLR4
+        ],
+      )
+
+      #skill-block(
+        "Software Engineering",
+        [
+          SRS, UML, use cases
+        ],
+      )
+
+      // --------------------------------------------------------
+      // LANGUAGE
+      // --------------------------------------------------------
+
+      #side-heading("Языки")
+
+      #text(
+              size: 8.7pt,
+              weight: "bold",
+              fill: ink,
+            )[
+              Русский — родной
+            ]
+
+            #v(8pt)
+
+      #text(
+        size: 8.7pt,
+        weight: "bold",
+        fill: ink,
+      )[
+        Английский — B2
+      ]
+
+      #v(2.5pt)
+
+      #text(
+        size: 7.9pt,
+        fill: muted,
+      )[
+        Техническая документация
+        и устная речь
+      ]
+    ]
+  ],
+
+  // ==========================================================
+  // MAIN COLUMN
+  // ==========================================================
+
+  [
+    #rect(
+      width: 152mm,
+      height: 297mm,
+      fill: white,
+      inset: (
+        top: 9mm,
+        bottom: 7mm,
+        left: 10mm,
+        right: 10mm,
+      ),
+    )[
+
+      // --------------------------------------------------------
+      // HEADER
+      // --------------------------------------------------------
+
+      #grid(
+        columns: (4pt, 1fr),
+        column-gutter: 11pt,
+        align: (left + top, left + top),
+
+        [
+          #rect(
+            width: 4pt,
+            height: 60pt,
+            radius: 2pt,
+            fill: accent,
+          )
+        ],
+
+        [
+          #text(
+            size: 26pt,
+            weight: "bold",
+            fill: ink,
+          )[
+            Владимир Добрышкин
+          ]
+
+          // Бейдж специально опущен ниже имени.
+          #v(8pt)
+
+          #box(
+            fill: accent-light,
+            radius: 3pt,
+            inset: (
+              x: 7pt,
+              y: 3pt,
+            ),
+          )[
+            #text(
+              size: 8.2pt,
+              weight: "bold",
+              tracking: 0.55pt,
+              fill: accent,
+            )[
+              JAVA BACKEND — СТАЖЁР
+            ]
+          ]
+        ],
+      )
+
+      // --------------------------------------------------------
+      // PROFILE
+      // --------------------------------------------------------
+
+      #v(14pt)
+
+      #text(
+        size: 10.2pt,
+        fill: ink,
+      )[
+        Студент 3 курса ИТМО, развиваюсь в Java backend.
+        Самостоятельно проектировал, разрабатывал и разворачивал
+        сервисы на Spring Boot, работал с PostgreSQL, RabbitMQ,
+        Redis и MinIO. Участвую в open source и имею опыт
+        прохождения code review во внешнем Java-проекте.
+      ]
+
+      // --------------------------------------------------------
+      // PROJECTS
+      // --------------------------------------------------------
+
+      #section("Проекты")
+
+      #project(
+        title: "MagistralAPI",
+        subtitle: "Backend сервиса доставки",
+        date: "январь — июнь 2026",
+        tags: (
+          link(
+            "https://github.com/vodobryshkin/MagistralAPI"
+          )[GitHub],
+          [Java 21],
+          [Spring Boot],
+          [PostgreSQL],
+          [RabbitMQ],
+          [Redis],
+          [MinIO],
+        ),
+      )[
+        #bullets[
+          - Самостоятельно спроектировал, разработал
+            и развернул backend сервиса доставки:
+            REST API, схему БД, JWT-аутентификацию,
+            работу с заказами и внешние интеграции.
+
+          - Вынес отправку email и сохранение документов
+            в MinIO из критического пути HTTP-запроса
+            в асинхронную обработку через RabbitMQ.
+
+          - Реализовал Idempotency-Key для защиты создания
+            заказов от повторной обработки; покрывал backend
+            unit- и integration-тестами и настроил CI/CD
+            в GitHub Actions.
+        ]
+      ]
+
+      #project(
+        title: "BigDecimal Geometry / Check Hit Starter",
+        subtitle: "Java-библиотека и Spring Boot starter к ней",
+        date: "сентябрь — декабрь 2025",
+        tags: (
+          link(
+            "https://github.com/vodobryshkin/big-decimal-lib"
+          )[Github],
+
+          [Java],
+          [ANTLR4],
+          [BigDecimal],
+          [MinIO],
+        ),
+      )[
+        #bullets[
+          - Разработал переиспользуемую Java-библиотеку
+            для проверки попадания точки
+            в конфигурируемые геометрические области;
+            публиковал её как Maven artifact
+            и переиспользовал в последующих проектах.
+
+          - Спроектировал собственный математический DSL,
+            грамматику и парсер на ANTLR4;
+            вычисления реализовал на BigDecimal.
+
+          - Создал Spring Boot starter с auto-configuration
+            и загрузкой конфигурации из MinIO,
+            позволяющей менять геометрические правила
+            без изменения Java-кода приложения.
+        ]
+      ]
+
+      // --------------------------------------------------------
+      // OPEN SOURCE
+      // --------------------------------------------------------
+
+      #section("Open Source")
+
+      #project(
+        title: "rus4j/numbify",
+        subtitle: "Open-source contributor",
+        date: "2026",
+        tags: (
+          link(
+            "https://github.com/rus4j/numbify"
+          )[GitHub],
+
+          link(
+            "https://www.yegor256.com/elegant-objects.html"
+          )[Elegant Objects],
+        ),
+      )[
+        #bullets[
+          - Внёс #link("https://github.com/rus4j/numbify/pulls?q=is%3Apr+is%3Aclosed+author%3Avodobryshkin")[6 merged PR] во внешнюю Java-библиотеку:
+            добавлял функциональность, исправлял ошибки,
+            писал тесты и обновлял зависимости.
+
+          - Разобрался в архитектуре проекта,
+            построенного на принципах #link("https://www.yegor256.com/elegant-objects.html")[Elegant Objects]\;
+            обсуждал дизайн API с мейнтейнером
+            и дорабатывал решения по code review,
+            адаптируя код и тесты
+            к соглашениям существующего проекта.
+
+          - Реализованный SurroundedText
+            вошёл в релиз #link("https://github.com/rus4j/numbify/releases/tag/2.4.0")[2.4.0].
+        ]
+      ]
+
+      // --------------------------------------------------------
+      // ACHIEVEMENTS
+      // --------------------------------------------------------
+
+      #section("Достижения")
+
+      #text(
+        size: 9.7pt,
+        fill: muted,
+      )[
+        В школьные годы участвовал в профильных олимпиадах
+        по информатике и ИКТ, проводимых крупными российскими
+        вузами и отраслевыми партнёрами.
+      ]
+
+      #v(8pt)
+
+      #bullets[
+        - #diploma-link(
+                  gazprom-diploma,
+                  [*Призёр II степени*]
+                )
+                Олимпиады школьников «Газпром»,
+                профиль ИКТ, 2024.
+        - #diploma-link(
+            mission-diploma,
+            [*Победитель*]
+          )
+          олимпиады «Миссия выполнима. Твоё призвание — финансист!»,
+          профиль «Информатика», 2024.
+      ]
+    ]
+  ],
 )
