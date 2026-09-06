@@ -687,12 +687,12 @@
       ]
 
       #project(
-        title: "BigDecimal Geometry / Check Hit Starter",
+        title: "Decimal Regions",
         subtitle: "Java-библиотека и Spring Boot starter к ней",
         date: "сентябрь — декабрь 2025",
         tags: (
           link(
-            "https://github.com/vodobryshkin/big-decimal-lib"
+            "https://github.com/vodobryshkin/decimal-regions"
           )[Github],
 
           [Java],
