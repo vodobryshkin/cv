@@ -568,9 +568,9 @@
         tags: ([Elegant Objects],),
       )[
         #bullets[
-          - Внёс #link("https://github.com/rus4j/numbify/pulls?q=is%3Apr+is%3Aclosed+author%3Avodobryshkin")[ряд merged PR] во внешнюю Java-библиотеку:
-            добавлял функциональность, исправлял ошибки,
-            писал тесты и обновлял зависимости.
+          - #link("https://github.com/rus4j/numbify/pulls?q=is%3Apr+is%3Aclosed+author%3Avodobryshkin")[Регулярно контрибьючу] во внешнюю Java-библиотеку:
+            добавляю функциональность, исправляю ошибки,
+            пишу тесты и обновляю зависимости.
 
           - Разобрался в архитектуре проекта,
             построенного на принципах #link("https://www.yegor256.com/elegant-objects.html")[Elegant Objects]\;
