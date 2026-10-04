@@ -21,7 +21,7 @@
 
 #set document(
   author: "Владимир Добрышкин",
-  title: "Владимир Добрышкин — Java Developer Intern",
+  title: "Владимир Добрышкин — Java Backend Developer",
 )
 
 #set page(
@@ -117,51 +117,52 @@
   ]
 }
 
-#let contact(label, body) = {
-  block(
-    below: 6pt,
-  )[
-    #text(
-      size: 7.1pt,
-      weight: "bold",
-      tracking: 0.3pt,
-      fill: muted,
-      upper(label),
+#let side-field(
+  title,
+  body: none,
+  title-size: 8.6pt,
+  body-size: 8.05pt,
+  title-weight: "bold",
+  title-fill: ink,
+  body-fill: muted,
+  tracking: 0pt,
+  below: 7.5pt,
+) = {
+  block(below: below)[
+    #set par(leading: 0.4em, spacing: 0pt)
+    #set text(top-edge: "ascender", bottom-edge: "descender")
+
+    #let parts = (
+      text(
+        size: title-size,
+        weight: title-weight,
+        fill: title-fill,
+        tracking: tracking,
+        title,
+      ),
     )
 
-    #v(1.5pt)
+    #if body != none {
+      parts.push(3.5pt)
+      parts.push(text(size: body-size, fill: body-fill, body))
+    }
 
-    #text(
-      size: 8.3pt,
-      fill: ink,
-    )[
-      #body
-    ]
+    #stack(dir: ttb, ..parts)
   ]
 }
 
-#let skill-block(title, body) = {
-  block(
-    below: 7.5pt,
-  )[
-    #text(
-      size: 8.6pt,
-      weight: "bold",
-      fill: ink,
-    )[
-      #title
-    ]
+#let contact(label, body) = side-field(
+  upper(label),
+  body: body,
+  title-size: 7.1pt,
+  body-size: 8.3pt,
+  title-fill: muted,
+  body-fill: ink,
+  tracking: 0.3pt,
+  below: 6pt,
+)
 
-    #v(2pt)
-
-    #text(
-      size: 8.05pt,
-      fill: muted,
-    )[
-      #body
-    ]
-  ]
-}
+#let skill-block(title, body) = side-field(title, body: body)
 
 #let section(title) = {
   block(
@@ -209,64 +210,46 @@
   title: "",
   subtitle: "",
   date: "",
+  repo: none,
   tags: (),
   body,
 ) = {
-  block(
-    breakable: false,
-    below: 17pt,
-  )[
-    #grid(
-      columns: (1fr, auto),
-      column-gutter: 12pt,
-      align: (left + top, right + top),
+  let header = grid(
+    columns: (1fr, auto, auto),
+    column-gutter: 12pt,
+    align: (left + top, right + top, right + top),
 
-      [
-        #text(
-          size: 12.6pt,
-          weight: "bold",
-          fill: ink,
-        )[
-          #title
-        ]
-      ],
+    text(size: 12.6pt, weight: "bold", fill: ink, title),
 
-      [
-        #text(
-          size: 8.25pt,
-          fill: muted,
-        )[
-          #date
-        ]
-      ],
-    )
+    if repo != none {
+      text(size: 8.15pt, link(repo, underline[GitHub]))
+    },
 
-    #if subtitle != "" {
-      v(3.5pt)
+    text(size: 8.25pt, fill: muted, date),
+  )
 
-      text(
-        size: 9pt,
-        fill: muted,
-      )[
-        #subtitle
-      ]
-    }
+  let parts = (header,)
 
-    #if tags.len() > 0 {
-      v(4pt)
+  if subtitle != "" {
+    parts.push(9pt)
+    parts.push(text(size: 9pt, fill: muted, subtitle))
+  }
 
-      text(
-        size: 8.15pt,
-        fill: accent,
-      )[
-        #tag-row(tags)
-      ]
-    }
+  if tags.len() > 0 {
+    parts.push(9pt)
+    parts.push(text(
+      size: 8.15pt,
+      fill: accent,
+      top-edge: "ascender",
+      bottom-edge: "descender",
+      tag-row(tags),
+    ))
+  }
 
-    #v(7pt)
+  parts.push(7pt)
+  parts.push(body)
 
-    #body
-  ]
+  block(breakable: false, below: 10pt, stack(dir: ttb, ..parts))
 }
 
 #grid(
@@ -301,9 +284,7 @@
       #contact(
         "Телефон",
         [
-          #link(
-            "tel:+79614667210"
-          )[
+          #link("tel:+79614667210")[
             #phone
           ]
         ],
@@ -312,9 +293,7 @@
       #contact(
         "Email",
         [
-          #link(
-            "mailto:dobryshkinvladimir@yandex.ru"
-          )[
+          #link("mailto:dobryshkinvladimir@yandex.ru")[
             dobryshkinvladimir\@yandex.ru
           ]
         ],
@@ -323,9 +302,7 @@
       #contact(
         "Telegram",
         [
-          #link(
-            "https://t.me/vodobryshkin"
-          )[
+          #link("https://t.me/vodobryshkin")[
             t.me/vodobryshkin
           ]
         ],
@@ -334,9 +311,7 @@
       #contact(
         "GitHub",
         [
-          #link(
-            "https://github.com/vodobryshkin"
-          )[
+          #link("https://github.com/vodobryshkin")[
             github.com/vodobryshkin
           ]
         ],
@@ -344,42 +319,20 @@
 
       #side-heading("Образование")
 
-      #text(
-        size: 9.5pt,
-        weight: "bold",
-        fill: ink,
-      )[
-        Университет ИТМО
-      ]
+      #side-field(
+        [Университет ИТМО],
+        body: [2024–2028, 3 курс],
+        title-size: 9.5pt,
+        body-size: 8pt,
+      )
 
-      #v(4pt)
-
-      #text(
-        size: 8pt,
-        fill: muted,
-      )[
-        2024–2028, 3 курс
-      ]
-
-      #v(7pt)
-
-      #text(
-        size: 8.5pt,
-        weight: "medium",
-        fill: ink,
-      )[
-        Программная инженерия
-      ]
-
-      #v(4pt)
-
-      #text(
-        size: 7.9pt,
-        fill: muted,
-      )[
-        «Системное и прикладное
-        программное обеспечение»
-      ]
+      #side-field(
+        [Программная инженерия],
+        body: [«Системное и прикладное программное обеспечение»],
+        title-size: 8.5pt,
+        title-weight: "medium",
+        body-size: 7.9pt,
+      )
 
       #side-heading("Навыки")
 
@@ -420,24 +373,18 @@
         "Databases",
         [
           PostgreSQL, SQL, JDBC,
-          JOIN, GROUP BY,
-          нормализация, индексы,
-          EXPLAIN / EXPLAIN ANALYZE
+          нормализация, индексы
         ],
       )
 
       #skill-block(
         "Messaging",
-        [
-          RabbitMQ
-        ],
+        [RabbitMQ],
       )
 
       #skill-block(
         "Storage / Cache",
-        [
-          MinIO, Redis
-        ],
+        [MinIO, Redis],
       )
 
       #skill-block(
@@ -452,7 +399,6 @@
         "Tools",
         [
           Git, Docker,
-          Docker Compose,
           GitHub Actions,
           Linux, ANTLR4
         ],
@@ -460,40 +406,20 @@
 
       #skill-block(
         "Software Engineering",
-        [
-          SRS, UML, use cases
-        ],
+        [SRS, UML],
       )
 
       #side-heading("Языки")
 
-      #text(
-        size: 8.7pt,
-        weight: "bold",
-        fill: ink,
-      )[
-        Русский — родной
-      ]
+      #side-field(
+        [Русский — родной],
+        title-size: 8.7pt,
+      )
 
-      #v(8pt)
-
-      #text(
-        size: 8.7pt,
-        weight: "bold",
-        fill: ink,
-      )[
-        Английский — B2
-      ]
-
-      #v(2.5pt)
-
-      #text(
-        size: 7.9pt,
-        fill: muted,
-      )[
-        Техническая документация
-        и устная речь
-      ]
+      #side-field(
+        [Английский — B2],
+        title-size: 8.7pt,
+      )
     ]
   ],
 
@@ -549,7 +475,7 @@
               tracking: 0.55pt,
               fill: accent,
             )[
-              JAVA BACKEND — СТАЖЁР
+              JAVA BACKEND DEVELOPER
             ]
           ]
         ],
@@ -574,10 +500,8 @@
         title: "MagistralAPI",
         subtitle: "Backend сервиса доставки",
         date: "январь — июнь 2026",
+        repo: "https://github.com/vodobryshkin/MagistralAPI",
         tags: (
-          link(
-            "https://github.com/vodobryshkin/MagistralAPI"
-          )[GitHub],
           [Java 21],
           [Spring Boot],
           [PostgreSQL],
@@ -592,9 +516,10 @@
             REST API, схему БД, JWT-аутентификацию,
             работу с заказами и внешние интеграции.
 
-          - Вынес отправку email и сохранение документов
-            в MinIO из критического пути HTTP-запроса
-            в асинхронную обработку через RabbitMQ.
+          - Сократил время ответа отдельных HTTP-эндпоинтов
+            в 2–3 раза в зависимости от операции: вынес отправку
+            email и сохранение документов в MinIO
+            в асинхронные задачи через RabbitMQ.
 
           - Реализовал Idempotency-Key для защиты создания
             заказов от повторной обработки; покрывал backend
@@ -607,11 +532,8 @@
         title: "Decimal Regions",
         subtitle: "Java-библиотека и Spring Boot starter к ней",
         date: "сентябрь — декабрь 2025",
+        repo: "https://github.com/vodobryshkin/decimal-regions",
         tags: (
-          link(
-            "https://github.com/vodobryshkin/decimal-regions"
-          )[Github],
-
           [Java],
           [ANTLR4],
           [BigDecimal],
@@ -642,18 +564,11 @@
         title: "rus4j/numbify",
         subtitle: "Open-source contributor",
         date: "2026",
-        tags: (
-          link(
-            "https://github.com/rus4j/numbify"
-          )[GitHub],
-
-          link(
-            "https://www.yegor256.com/elegant-objects.html"
-          )[Elegant Objects],
-        ),
+        repo: "https://github.com/rus4j/numbify",
+        tags: ([Elegant Objects],),
       )[
         #bullets[
-          - Внёс #link("https://github.com/rus4j/numbify/pulls?q=is%3Apr+is%3Aclosed+author%3Avodobryshkin")[6 merged PR] во внешнюю Java-библиотеку:
+          - Внёс #link("https://github.com/rus4j/numbify/pulls?q=is%3Apr+is%3Aclosed+author%3Avodobryshkin")[ряд merged PR] во внешнюю Java-библиотеку:
             добавлял функциональность, исправлял ошибки,
             писал тесты и обновлял зависимости.
 
