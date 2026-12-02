@@ -1,3 +1,7 @@
+#let mode = sys.inputs.at("cv-mode", default: "digit")
+#assert(mode in ("digit", "print"), message: "cv-mode должен быть digit или print")
+#let is-print = mode == "print"
+
 #let phone = "+7 (961) 466-72-10"
 #let photo-path = "./images/profile.jpg"
 
@@ -41,7 +45,24 @@
   spacing: 0pt,
 )
 
-#show link: set text(fill: accent)
+#show link: it => if is-print {
+  it.body
+} else {
+  text(fill: accent, it)
+}
+
+#let qr-placeholder = align(center, stack(
+  dir: ttb,
+  spacing: 4pt,
+  box(
+    width: 24mm,
+    height: 24mm,
+    fill: white,
+    stroke: (paint: muted, thickness: 0.6pt, dash: "dashed"),
+    align(center + horizon, text(size: 9pt, fill: muted, [QR])),
+  ),
+  text(size: 7.5pt, fill: ink, [Резюме со ссылками]),
+))
 
 #let tag-row(items) = {
   for (i, item) in items.enumerate() {
@@ -203,18 +224,23 @@
   tags: (),
   body,
 ) = {
+  let title-cell = text(size: 12.6pt, weight: "bold", fill: ink, title)
+  let date-cell = text(size: 8.25pt, fill: muted, date)
+
+  let header-cells = if is-print {
+    (title-cell, date-cell)
+  } else {
+    let repo-cell = if repo != none {
+      text(size: 8.15pt, link(repo, underline[GitHub]))
+    }
+    (title-cell, repo-cell, date-cell)
+  }
+
   let header = grid(
-    columns: (1fr, auto, auto),
+    columns: if is-print { (1fr, auto) } else { (1fr, auto, auto) },
     column-gutter: 12pt,
     align: (left + top, right + top, right + top),
-
-    text(size: 12.6pt, weight: "bold", fill: ink, title),
-
-    if repo != none {
-      text(size: 8.15pt, link(repo, underline[GitHub]))
-    },
-
-    text(size: 8.25pt, fill: muted, date),
+    ..header-cells,
   )
 
   let parts = (header,)
@@ -258,17 +284,13 @@
         right: 7mm,
       ),
     )[
-
       #align(center)[
         #portrait(photo-path)
       ]
 
       #side-heading("Контакты")
 
-      #contact(
-        "Город",
-        [Санкт-Петербург],
-      )
+      #contact("Город", [Санкт-Петербург])
 
       #contact(
         "Телефон",
@@ -297,14 +319,9 @@
         ],
       )
 
-      #contact(
-        "GitHub",
-        [
-          #link("https://github.com/vodobryshkin")[
-            github.com/vodobryshkin
-          ]
-        ],
-      )
+      #if not is-print {
+        contact("GitHub", link("https://github.com/vodobryshkin")[github.com/vodobryshkin])
+      }
 
       #side-heading("Образование")
 
@@ -366,15 +383,9 @@
         ],
       )
 
-      #skill-block(
-        "Messaging",
-        [RabbitMQ],
-      )
+      #skill-block("Messaging", [RabbitMQ])
 
-      #skill-block(
-        "Storage / Cache",
-        [MinIO, Redis],
-      )
+      #skill-block("Storage / Cache", [MinIO, Redis])
 
       #skill-block(
         "Testing",
@@ -393,10 +404,7 @@
         ],
       )
 
-      #skill-block(
-        "Software Engineering",
-        [SRS, UML],
-      )
+      #skill-block("Software Engineering", [SRS, UML])
 
       #side-heading("Языки")
 
@@ -409,6 +417,11 @@
         [Английский — B2],
         title-size: 8.7pt,
       )
+
+      #if is-print {
+        v(8pt)
+        qr-placeholder
+      }
     ]
   ],
 
@@ -424,7 +437,6 @@
         right: 10mm,
       ),
     )[
-
       #grid(
         columns: (4pt, 1fr),
         column-gutter: 11pt,
@@ -580,12 +592,13 @@
         subtitle: "Университет ИТМО",
         repo: "https://github.com/vodobryshkin/db-guides",
         date: "сентябрь 2026 — н.в.",
-
       )[
         #bullets[
-          - Помогаю принимать лабораторные работы по дисциплине «Базы данных» у студентов 1–2 курсов, разбираю ошибки и предлагаю правки.
+          - Помогаю принимать лабораторные работы по дисциплине «Базы данных»
+            у студентов 1–2 курсов, разбираю ошибки и предлагаю правки.
 
-          - Выступаю с докладами по дополнительным темам и готовлю поясняющие материалы для лабораторных работ.
+          - Выступаю с докладами по дополнительным темам и готовлю
+            поясняющие материалы для лабораторных работ.
         ]
       ]
     ]
