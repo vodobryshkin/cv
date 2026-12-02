@@ -1,6 +1,7 @@
 #let mode = sys.inputs.at("cv-mode", default: "digit")
 #assert(mode in ("digit", "print"), message: "cv-mode должен быть digit или print")
 #let is-print = mode == "print"
+#let vertical-shift = 3.3mm
 
 #let phone = "+7 (961) 466-72-10"
 #let photo-path = "./images/profile.jpg"
@@ -273,8 +274,8 @@
       height: 297mm,
       fill: rail-bg,
       inset: (
-        top: 8mm,
-        bottom: 7mm,
+        top: 8mm - vertical-shift,
+        bottom: 7mm + vertical-shift,
         left: 8mm,
         right: 7mm,
       ),
@@ -427,8 +428,8 @@
       height: 297mm,
       fill: white,
       inset: (
-        top: 9mm,
-        bottom: 7mm,
+        top: 9mm - vertical-shift,
+        bottom: 7mm + vertical-shift,
         left: 10mm,
         right: 10mm,
       ),
@@ -591,7 +592,7 @@
       )[
         #bullets[
           - Помогаю принимать лабораторные работы по дисциплине «Базы данных»
-            у студентов 1–2 курсов, разбираю ошибки и предлагаю правки.
+            у студентов младших курсов, разбираю ошибки и предлагаю правки.
 
           - Выступаю с докладами по дополнительным темам и готовлю
             поясняющие материалы для лабораторных работ.
