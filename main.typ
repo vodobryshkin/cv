@@ -1,9 +1,6 @@
 #let phone = "+7 (961) 466-72-10"
 #let photo-path = "./images/profile.jpg"
 
-#let mission-diploma = "https://disk.yandex.ru/i/NtYL0-B1i4fFkw"
-#let gazprom-diploma = "https://disk.yandex.ru/i/nszMoBNfvTbBdg"
-
 #let ink = rgb("#17242c")
 #let muted = rgb("#657780")
 #let accent = rgb("#215765")
@@ -45,14 +42,6 @@
 )
 
 #show link: set text(fill: accent)
-
-#let diploma-link(url, body) = {
-  if url == none or url == "" {
-    body
-  } else {
-    link(url, body)
-  }
-}
 
 #let tag-row(items) = {
   for (i, item) in items.enumerate() {
@@ -584,33 +573,20 @@
         ]
       ]
 
-      #section("Достижения")
+      #section("Преподавательская деятельность")
 
-      #text(
-        size: 9.7pt,
-        fill: muted,
+      #project(
+        title: "Помощник преподавателя практики",
+        subtitle: "Университет ИТМО",
+        repo: "https://github.com/vodobryshkin/db-guides",
+        date: "сентябрь 2026 — н.в.",
+
       )[
-        В школьные годы участвовал в профильных олимпиадах
-        по информатике и ИКТ, проводимых крупными российскими
-        вузами и отраслевыми партнёрами.
-      ]
+        #bullets[
+          - Помогаю принимать лабораторные по дисциплине «Базы данных» у студентов 1–2 курсов, разбираю ошибки и предлагаю правки.
 
-      #v(8pt)
-
-      #bullets[
-        - #diploma-link(
-            gazprom-diploma,
-            [*Призёр II степени*]
-          )
-          Олимпиады школьников «Газпром»,
-          профиль ИКТ, 2024.
-
-        - #diploma-link(
-            mission-diploma,
-            [*Победитель*]
-          )
-          олимпиады «Миссия выполнима. Твоё призвание — финансист!»,
-          профиль «Информатика», 2024.
+          - Выступаю с докладами по дополнительным темам и готовлю поясняющие материалы для лабораторных работ.
+        ]
       ]
     ]
   ],
