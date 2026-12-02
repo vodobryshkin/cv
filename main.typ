@@ -54,14 +54,9 @@
 #let qr-placeholder = align(center, stack(
   dir: ttb,
   spacing: 4pt,
-  box(
-    width: 24mm,
-    height: 24mm,
-    fill: white,
-    stroke: (paint: muted, thickness: 0.6pt, dash: "dashed"),
-    align(center + horizon, text(size: 9pt, fill: muted, [QR])),
-  ),
-  text(size: 7.5pt, fill: ink, [Резюме со ссылками]),
+  image("images/qr-code.png", width: 50%),
+  v(10pt),
+  text(size: 7.5pt, fill: ink, [Ссылки на проекты]),
 ))
 
 #let tag-row(items) = {
@@ -319,9 +314,10 @@
         ],
       )
 
-      #if not is-print {
-        contact("GitHub", link("https://github.com/vodobryshkin")[github.com/vodobryshkin])
-      }
+      #contact(
+        "GitHub",
+        link("https://github.com/vodobryshkin")[github.com/vodobryshkin],
+      )
 
       #side-heading("Образование")
 
@@ -419,7 +415,7 @@
       )
 
       #if is-print {
-        v(8pt)
+        v(0pt)
         qr-placeholder
       }
     ]
