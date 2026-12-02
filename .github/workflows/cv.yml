@@ -2,24 +2,55 @@ name: cv.yml
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: cv-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build CV
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v6
 
-      - name: Build CV
-        run: make build-cv
+      - name: Build both PDFs
+        run: make build-digit build-print
+
+      - name: Prepare Pages files
+        run: |
+          mkdir -p _site
+          cp static/index.html _site/index.html
+          cp dist/cv.pdf _site/vladimir-dobryshkin-cv.pdf
+          cp dist/cv-print.pdf _site/vladimir-dobryshkin-cv-print.pdf
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
